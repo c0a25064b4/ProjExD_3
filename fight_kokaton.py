@@ -141,6 +141,31 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    """
+    爆発効果エフェクト
+    """
+    def __init__(self, bomb:"Bomb"):
+        """
+
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs=[img,pg.transform.flip(img,True,True)]
+        self.img=self.imgs[0]
+        self.rct = self.img.get_rect()
+        self.life=50
+        self.rct.center = bomb.rct.center
+
+    def update(self, screen: pg.Surface):
+        """
+        """
+        self.life -= 1
+        if self.life>0:
+            self.img=self.imgs[self.life%2]
+            screen.blit(self.img, self.rct)
+
+ 
+
 class Score:
     def __init__(self):
         """
@@ -164,6 +189,7 @@ def main():
     bird = Bird((300, 200))
     score = Score()
     beams=[]
+    explosions=[]
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
@@ -193,16 +219,19 @@ def main():
                 return
                 
         for i,bomb in enumerate(bombs):
-            for j,beam in enumerate(beams):
-                if beam is not None:
-                    if beam.rct.colliderect(bomb.rct):
-                        score.score += 1
-                        beams[j]=None
-                        bombs[i]=None
-                        bird.change_img(6, screen)
-                        pg.display.update()
+            if bomb is not None:
+                for j,beam in enumerate(beams):
+                    if beam is not None:
+                        if beam.rct.colliderect(bomb.rct):
+                            beams[j]=bombs[i]=None
+                            explosion=Explosion(bomb)
+                            explosions.append(explosion)
+                            bird.change_img(6, screen)
+                            score.score += 1
+                            pg.display.update()
         bombs=[bomb for bomb in bombs if bomb is not None]
         beams=[beam for beam in beams if beam is not None]
+        explosions=[explosion for explosion in explosions if (explosion.life)>0]
             
 
         key_lst = pg.key.get_pressed()
@@ -212,6 +241,8 @@ def main():
         for beam in beams: #beamが出現していたら
             beam.update(screen)
         score.update(screen)
+        for explosion in explosions:
+            explosion.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
