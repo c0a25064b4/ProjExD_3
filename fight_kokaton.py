@@ -165,9 +165,6 @@ class Explosion:
     爆発効果エフェクト
     """
     def __init__(self, bomb:"Bomb"):
-        """
-
-        """
         img = pg.image.load("fig/explosion.gif")
         self.imgs=[img,pg.transform.flip(img,True,True)]
         self.img=self.imgs[0]
@@ -176,8 +173,6 @@ class Explosion:
         self.rct.center = bomb.rct.center
 
     def update(self, screen: pg.Surface):
-        """
-        """
         self.life -= 1
         if self.life>0:
             self.img=self.imgs[self.life%2]
@@ -185,9 +180,12 @@ class Explosion:
 
 
 class Score:
+    """
+    スコアを表示するためのクラス
+    """
     def __init__(self):
         """
-        スコアを表示するためのクラス
+        スコアのSurfaceと位置の設定
         """
         self.fonto=pg.font.Font(None,50)
         self.score=0
@@ -196,6 +194,9 @@ class Score:
         self.rct.center = (100,HEIGHT-50)
         
     def update(self, screen: pg.Surface):
+        """
+        スクリーンに更新したスコアを表示する
+        """
         self.img=self.fonto.render(f"Score:{self.score}",0,(0,0,255))
         screen.blit(self.img,self.rct)
 
