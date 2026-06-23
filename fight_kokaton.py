@@ -25,6 +25,25 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 
+class Load:
+    """
+    load画面に関するクラス
+    """
+    def __init__(self):
+        self.fonto = pg.font.Font(None,80)
+        self.num=3
+        self.bg_img = pg.image.load("fig/pg_bg.jpg")
+        # self.txt = self.fonto.render(f"{self.num}",True,(255,0,0))
+    
+    def update(self,screen:pg.Surface):
+        for i in range(self.num,0,-1):
+            screen.blit(self.bg_img, [0, 0])
+            self.txt = self.fonto.render(f"{i}",True,(0,0,255))
+            screen.blit(self.txt,[WIDTH//2,HEIGHT//2])
+            pg.display.update()
+            time.sleep(1)
+       
+
 class Bird:
     """
     ゲームキャラクター（こうかとん）に関するクラス
@@ -164,12 +183,11 @@ class Explosion:
             self.img=self.imgs[self.life%2]
             screen.blit(self.img, self.rct)
 
- 
 
 class Score:
     def __init__(self):
         """
-
+        スコアを表示するためのクラス
         """
         self.fonto=pg.font.Font(None,50)
         self.score=0
@@ -188,6 +206,8 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     score = Score()
+    load=Load()
+    load.update(screen)
     beams=[]
     explosions=[]
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
@@ -199,7 +219,7 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                beam =Beam(bird)
+                beam =Beam(bird)  #スペースキーを押したら爆弾が生成される
                 beams.append(beam)
             
                 
@@ -217,7 +237,8 @@ def main():
                 pg.display.update()                    
                 time.sleep(1)
                 return
-                
+
+        #爆弾とビームが衝突しているかの確認        
         for i,bomb in enumerate(bombs):
             if bomb is not None:
                 for j,beam in enumerate(beams):
@@ -229,6 +250,8 @@ def main():
                             bird.change_img(6, screen)
                             score.score += 1
                             pg.display.update()
+                            break
+        #爆弾、ビーム、爆発エフェクトのリストのNoneを消す
         bombs=[bomb for bomb in bombs if bomb is not None]
         beams=[beam for beam in beams if beam is not None]
         explosions=[explosion for explosion in explosions if (explosion.life)>0]
